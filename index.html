@@ -55,6 +55,10 @@
 </li>
 </ul>
 <ul>
+<li class="toctree-l1"><a class="reference internal" href="implementation/">实现原理</a>
+</li>
+</ul>
+<ul>
 <li class="toctree-l1"><a class="reference internal" href="setup/">环境配置</a>
 </li>
 </ul>
@@ -153,7 +157,7 @@
 <tr>
 <td>列出场景模板</td>
 <td><code>list_scenario_templates</code></td>
-<td>返回 8 个模板及参数说明</td>
+<td>返回 12 个模板及参数说明</td>
 </tr>
 <tr>
 <td>场景校验</td>
@@ -198,7 +202,12 @@
 <tr>
 <td>场景进 CARLA</td>
 <td><code>run_scenario_in_carla</code></td>
-<td>播放 <code>.xosc</code> 并截图</td>
+<td>播放 <code>.xosc</code> 并截图，支持 <code>map_name</code> 切内置地图</td>
+</tr>
+<tr>
+<td>红绿灯演示</td>
+<td><code>run_traffic_light_demo</code></td>
+<td>红灯停车 → 切绿 → 起步，带截图</td>
 </tr>
 <tr>
 <td>CARLA 状态</td>
@@ -217,6 +226,10 @@
 </thead>
 <tbody>
 <tr>
+<td><a href="implementation/">实现原理</a></td>
+<td>分层架构、MCP 与 FastMCP、核心组件、代码组织、运行截图</td>
+</tr>
+<tr>
 <td><a href="new-features/">New Features</a></td>
 <td>新增功能记录：能力、用法、示例、效果</td>
 </tr>
@@ -226,7 +239,7 @@
 </tr>
 <tr>
 <td><a href="scenario/">场景生成</a></td>
-<td>8 个模板、参数、批量生成与校验</td>
+<td>12 个模板、参数、批量生成与校验</td>
 </tr>
 <tr>
 <td><a href="road/">路网生成</a></td>
@@ -309,5 +322,5 @@ mcp.bat
 </html>
 <!--
 MkDocs version : 1.5.9
-Build Date UTC : 2026-11-01 12:39:30.203528+00:00
+Build Date UTC : 2026-12-19 14:02:50.599772+00:00
 -->

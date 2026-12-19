@@ -45,6 +45,10 @@
 </li>
 </ul>
 <ul>
+<li class="toctree-l1"><a class="reference internal" href="../implementation/">实现原理</a>
+</li>
+</ul>
+<ul>
 <li class="toctree-l1"><a class="reference internal" href="../setup/">环境配置</a>
 </li>
 </ul>
@@ -61,9 +65,21 @@
 </li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="#3-11-个场景模板">3. 11 个场景模板</a>
+<li class="toctree-l2"><a class="reference internal" href="#3-17-个场景模板">3. 17 个场景模板</a>
+<ul>
+<li class="toctree-l3"><a class="reference internal" href="#31-鬼探头-occluded_crossing">3.1 鬼探头 occluded_crossing</a>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#32-借道超车遇对向来车-overtake_oncoming">3.2 借道超车遇对向来车 overtake_oncoming</a>
+</li>
+</ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="#4-对话示例">4. 对话示例</a>
+<ul>
+<li class="toctree-l3"><a class="reference internal" href="#41-文字直达场景">4.1 文字直达场景</a>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#42-自然语言--模板--参数">4.2 自然语言 → 模板 + 参数</a>
+</li>
+</ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="#5-代码示例">5. 代码示例</a>
 <ul>
@@ -205,7 +221,7 @@
 </tr>
 </tbody>
 </table>
-<h2 id="3-11-个场景模板">3. 11 个场景模板</h2>
+<h2 id="3-17-个场景模板">3. 17 个场景模板</h2>
 <table>
 <thead>
 <tr>
@@ -220,7 +236,7 @@
 <td><code>lead_brake</code></td>
 <td>前车急刹</td>
 <td>3</td>
-<td>时间、时距、静止</td>
+<td>时间</td>
 </tr>
 <tr>
 <td><code>lead_stationary</code></td>
@@ -235,9 +251,21 @@
 <td>时间、时距、速度、到达</td>
 </tr>
 <tr>
+<td><code>cut_in_then_brake</code></td>
+<td>加塞后急刹</td>
+<td>3</td>
+<td>时间（变道、急刹分阶段）</td>
+</tr>
+<tr>
 <td><code>crossing_hazard</code></td>
 <td>行人/车辆横穿</td>
 <td>2</td>
+<td>时间、距离</td>
+</tr>
+<tr>
+<td><code>occluded_crossing</code></td>
+<td>鬼探头（遮挡横穿）</td>
+<td>3</td>
 <td>时间、距离</td>
 </tr>
 <tr>
@@ -254,9 +282,21 @@
 </tr>
 <tr>
 <td><code>unprotected_turn</code></td>
-<td>路口无保护通行</td>
+<td>路口无保护通行（需 Town10HD_Opt）</td>
 <td>3</td>
 <td>时间、距离</td>
+</tr>
+<tr>
+<td><code>merge_turn</code></td>
+<td>路口汇入转向（需 Town10HD_Opt）</td>
+<td>3</td>
+<td>时间、距离</td>
+</tr>
+<tr>
+<td><code>dense_lane_change</code></td>
+<td>三车道路段连续变道</td>
+<td>4</td>
+<td>时间</td>
 </tr>
 <tr>
 <td><code>junction_light</code></td>
@@ -277,19 +317,164 @@
 <td>时间、距离、到达</td>
 </tr>
 <tr>
+<td><code>overtake_oncoming</code></td>
+<td>借道超车遇对向来车</td>
+<td>3</td>
+<td>时间、相对距离</td>
+</tr>
+<tr>
 <td><code>evasive_swerve</code></td>
 <td>紧急避让（轨迹跟随）</td>
 <td>3</td>
 <td>时间</td>
 </tr>
+<tr>
+<td><code>signal_phase</code></td>
+<td>红绿灯相位（红灯等待→切绿→起步）</td>
+<td>2</td>
+<td>信号灯、时间</td>
+</tr>
 </tbody>
 </table>
+<h3 id="31-鬼探头-occluded_crossing">3.1 鬼探头 <code>occluded_crossing</code></h3>
+<p>本车道前方有一辆静止车辆挡住视线，行人从车尾后方窜出横穿；自车先匀速接近，
+距横穿线 18 m 时线性制动，停在行人前方约 3 m。</p>
+<div class="highlight"><pre><span></span><code>路边停着的车后面突然窜出一个人
+公交车挡住视线，车头突然冒出个行人
+</code></pre></div>
+<p><img alt="鬼探头" src="../img/scenario_occluded_crossing.gif"/></p>
+<div align="center"><i>occluded_crossing：自车制动停止，行人从遮挡车尾横穿（红圈为行人，12 帧，0.5 秒/帧）</i></div>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>默认</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>occluder_gap</code></td>
+<td>35 m</td>
+<td>遮挡车与本车起点的距离</td>
+</tr>
+<tr>
+<td><code>lateral</code></td>
+<td>3.5 m</td>
+<td>行人起点到路中心的横向距离</td>
+</tr>
+<tr>
+<td><code>ped_speed</code></td>
+<td>1.2 m/s</td>
+<td>行人横穿速度</td>
+</tr>
+<tr>
+<td><code>start_delay</code></td>
+<td>1.5 s</td>
+<td>行人起步时刻</td>
+</tr>
+<tr>
+<td><code>ego_speed</code></td>
+<td>8 m/s</td>
+<td>自车接近速度</td>
+</tr>
+</tbody>
+</table>
+<p>与 <code>crossing_hazard</code> 的区别是多了遮挡车辆，且横穿起点位于停放车辆后方，
+自车的反应距离更短。</p>
+<h3 id="32-借道超车遇对向来车-overtake_oncoming">3.2 借道超车遇对向来车 <code>overtake_oncoming</code></h3>
+<p>双向直路上，自车以 12 m/s 接近前方 7 m/s 的慢车，2 s 后借对向车道开始超车；
+对向车道有一辆 11 m/s 的车驶来。双方距离缩到 55 m 时，自车放弃超车，
+回到原车道并线性减速到慢车速度，最终跟在前车后方，无碰撞。</p>
+<div class="highlight"><pre><span></span><code>借对向车道超车时对面有车驶来，只好放弃超车
+超车到一半发现对向来车，赶紧回到原车道
+</code></pre></div>
+<p><img alt="借道超车遇对向来车" src="../img/scenario_overtake_oncoming.gif"/></p>
+<div align="center"><i>overtake_oncoming：借左车道超车 → 对向车接近 → 放弃超车回原车道（红圈为对向车，黄圈为慢车，11 帧）</i></div>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>默认</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ego_speed</code></td>
+<td>12 m/s</td>
+<td>自车超车速度</td>
+</tr>
+<tr>
+<td><code>lead_speed</code></td>
+<td>7 m/s</td>
+<td>前方慢车速度</td>
+</tr>
+<tr>
+<td><code>gap</code></td>
+<td>45 m</td>
+<td>自车与慢车的初始距离</td>
+</tr>
+<tr>
+<td><code>oncoming_speed</code></td>
+<td>11 m/s</td>
+<td>对向车速度</td>
+</tr>
+<tr>
+<td><code>oncoming_gap</code></td>
+<td>170 m</td>
+<td>对向车与自车的初始距离</td>
+</tr>
+<tr>
+<td><code>lc_delay</code></td>
+<td>2.0 s</td>
+<td>开始借道超车的时刻</td>
+</tr>
+<tr>
+<td><code>abort_gap</code></td>
+<td>55 m</td>
+<td>放弃超车、回到原车道的相对距离阈值</td>
+</tr>
+</tbody>
+</table>
+<p>触发用的是<strong>相对距离</strong>：<code>oncoming</code> 与自车的中心距小于 <code>abort_gap</code> 时，
+同一时刻触发两个动作——自车回原车道、自车减速到 <code>lead_speed</code>。
+与 <code>overtake</code> 的区别是多了对向车的存在与"放弃超车"的判定，
+<code>overtake</code> 只演示变道超越，不处理会车冲突。</p>
 <h2 id="4-对话示例">4. 对话示例</h2>
 <div class="highlight"><pre><span></span><code>列出所有可用的场景模板
 用 cut_in 模板生成一个场景，随机种子设为 42
 生成 20 个前车急刹的场景，每个参数在合理范围内随机
 校验刚才生成的场景文件
 </code></pre></div>
+<h3 id="41-文字直达场景">4.1 文字直达场景</h3>
+<p>网页聊天框输入与快捷按钮相同的文字，会先命中<strong>本地意图表</strong>，直接执行对应工具，
+不经过大模型（离线、无 API Key 也能用）：</p>
+<div class="highlight"><pre><span></span><code>IDM 跟驰                    -&gt; run_scenario_in_carla(template="lead_brake", duration=18)
+红绿灯相位演示              -&gt; run_traffic_light_demo(map_name="Town03")
+红绿灯模板                  -&gt; run_scenario_in_carla(template="signal_phase", map_name="Town03")
+播放 lead_brake 模板        -&gt; run_scenario_in_carla(template="lead_brake")
+在 Town04 跑匝道汇入        -&gt; scenario_highway_ramp(ramp_type="on", map_name="Town04")
+</code></pre></div>
+<p>还可以顺带指定截图时刻、时长与红灯时长：<code>IDM 跟驰，截图 6,12,15</code>、
+<code>红绿灯相位演示，红灯 8 秒</code>。模板名与按钮文字的完整对照见
+<a href="../new-features/#7-%E6%96%87%E5%AD%97%E7%9B%B4%E8%BE%BE%E5%9C%BA%E6%99%AF%E6%97%A0%E9%9C%80%E5%A4%A7%E6%A8%A1%E5%9E%8B">New Features 第 7 节</a>。</p>
+<h3 id="42-自然语言--模板--参数">4.2 自然语言 → 模板 + 参数</h3>
+<p>无法确定模板时，可先调用语义解析：</p>
+<div class="highlight"><pre><span></span><code><span class="n">plan_scenario</span><span class="p">(</span><span class="s2">"旁边车加塞到我前面后立刻急刹"</span><span class="p">)</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><span class="p">{</span><span class="nt">"template"</span><span class="p">:</span><span class="w"> </span><span class="s2">"cut_in_then_brake"</span><span class="p">,</span><span class="w"> </span><span class="nt">"confidence"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.95</span><span class="p">,</span>
+<span class="w"> </span><span class="nt">"params"</span><span class="p">:</span><span class="w"> </span><span class="p">{},</span><span class="w"> </span><span class="nt">"required_map"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span><span class="w"> </span><span class="nt">"needs_clarification"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">}</span>
+</code></pre></div>
+<p><code>find_scenario_templates(query, top_k=3)</code> 额外返回候选及得分，用于判断是否存在歧义：</p>
+<div class="highlight"><pre><span></span><code>cut_in_then_brake  9.5
+cut_in             3.2
+lead_brake         2.5
+</code></pre></div>
+<p>输入会先归一化（繁体、全角、语气词、单位写法），再参与匹配；
+<code>decision</code> 取 <code>execute</code> / <code>choose</code> / <code>clarify</code>，分别表示直接执行、候选择一、追问澄清。</p>
+<p>槽位、加权与歧义判定的细节见
+<a href="../new-features/#2026-11--%E8%87%AA%E7%84%B6%E8%AF%AD%E8%A8%80%E5%9C%BA%E6%99%AF%E7%94%9F%E6%88%90">New Features</a>。</p>
 <h2 id="5-代码示例">5. 代码示例</h2>
 <h3 id="51-批量生成">5.1 批量生成</h3>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span> <span class="nn">scenario_templates</span> <span class="kn">import</span> <span class="n">build</span>
@@ -408,7 +593,7 @@
 </tr>
 <tr>
 <td>模板编译与校验</td>
-<td><strong>8/8 通过</strong>，同 seed 指纹一致</td>
+<td><strong>16/16 通过</strong>，同 seed 指纹一致</td>
 </tr>
 <tr>
 <td>批量生成</td>
